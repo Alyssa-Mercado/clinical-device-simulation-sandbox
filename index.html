@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Medical Device Data Simulation Sandbox - Practice reading medical device data with realistic simulations">
+    <title>Device Data Simulation Sandbox</title>
+    <link rel="stylesheet" href="/src/styles/main.css?v=1000">
+    <link rel="stylesheet" href="/src/education/styles/education.css">
+    <style>
+        /* Force gradient styles - inline to bypass cache */
+        .device-selector-section {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%) !important;
+        }
+        .device-selector-title {
+            color: white !important;
+        }
+        .device-grid {
+            display: flex !important;
+            justify-content: center !important;
+            gap: 1.5rem !important;
+        }
+        .device-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%) !important;
+            min-width: 180px !important;
+            max-width: 220px !important;
+            padding: 1.5rem 1rem !important;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1) !important;
+            color: white !important;
+        }
+        .device-card .device-name,
+        .device-card .device-desc {
+            color: white !important;
+        }
+        .device-card:hover {
+            transform: translateY(-6px) scale(1.02) !important;
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.2) !important;
+        }
+        .device-card.active {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%) !important;
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.4) !important;
+        }
+        .device-card.active .device-name,
+        .device-card.active .device-desc {
+            color: white !important;
+        }
+        .annotation-toolbar {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%) !important;
+        }
+        .toolbar-title {
+            color: white !important;
+        }
+        .toolbar-buttons {
+            display: flex !important;
+            justify-content: center !important;
+            gap: 0.75rem !important;
+        }
+        .tool-btn, .action-btn {
+            min-width: 85px !important;
+            background: linear-gradient(135deg, #334155 0%, #1e293b 100%) !important;
+            padding: 0.75rem 1rem !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+            color: white !important;
+        }
+        .tool-btn .tool-label,
+        .action-btn .tool-label {
+            color: white !important;
+        }
+        .tool-btn:hover, .action-btn:hover {
+            transform: translateY(-3px) scale(1.05) !important;
+            box-shadow: 0 6px 12px rgba(37, 99, 235, 0.3) !important;
+        }
+        .tool-btn.active {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%) !important;
+        }
+        .tool-btn.active .tool-label {
+            color: white !important;
+        }
+        .annotation-stats {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+            display: flex !important;
+            justify-content: center !important;
+            gap: 2rem !important;
+        }
+        .stat-label {
+            color: white !important;
+        }
+        .stat-value {
+            color: #3b82f6 !important;
+            font-size: 1.25rem !important;
+            font-weight: 700 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <h1>🏥 Device Data Simulation Sandbox</h1>
+            <p class="subtitle">Educational Medical Device Simulator</p>
+            <div class="header-actions">
+                <div class="mode-toggle">
+                    <button id="learnModeBtn" class="btn btn-primary mode-btn">
+                        📚 Learn Mode
+                    </button>
+                    <button id="practiceModeBtn" class="btn btn-secondary mode-btn active">
+                        🎯 Practice Mode
+                    </button>
+                </div>
+                <button id="settingsBtn" class="btn btn-secondary" aria-label="Settings">
+                    ⚙️ Settings
+                </button>
+                <button id="helpBtn" class="btn btn-secondary" aria-label="Help">
+                    ❓ Help
+                </button>
+            </div>
+        </div>
+        <div class="disclaimer">
+            ⚠️ FOR EDUCATIONAL PURPOSES ONLY - NOT FOR CLINICAL USE - ALL DATA IS SIMULATED
+        </div>
+    </header>
+
+    <!-- Learn Mode Container (Hidden by default) -->
+    <div id="learnModeContainer" class="learn-mode-container" hidden>
+        <div id="educationContent"></div>
+    </div>
+
+    <!-- Practice Mode Container (Visible by default) -->
+    <div id="practiceModeContainer">
+        <!-- Annotation Toolbar -->
+        <section class="annotation-toolbar" id="annotationToolbar">
+        <div class="toolbar-container">
+            <div class="toolbar-section">
+                <h3 class="toolbar-title">📝 Annotation Mode</h3>
+                <div class="toolbar-buttons">
+                    <button class="tool-btn" data-mode="marker" title="Add Marker">
+                        <span class="tool-icon">📍</span>
+                        <span class="tool-label">Marker</span>
+                    </button>
+                    <button class="tool-btn" data-mode="note" title="Add Note">
+                        <span class="tool-icon">📝</span>
+                        <span class="tool-label">Note</span>
+                    </button>
+                    <button class="tool-btn" data-mode="highlight" title="Highlight Region">
+                        <span class="tool-icon">✨</span>
+                        <span class="tool-label">Highlight</span>
+                    </button>
+                    <button class="tool-btn" data-mode="measure" title="Measure">
+                        <span class="tool-icon">📏</span>
+                        <span class="tool-label">Measure</span>
+                    </button>
+                    <button class="tool-btn" data-mode="event" title="Tag Event">
+                        <span class="tool-icon">⚡</span>
+                        <span class="tool-label">Event</span>
+                    </button>
+                    <button class="tool-btn" data-mode="artifact" title="Mark Artifact">
+                        <span class="tool-icon">⚠️</span>
+                        <span class="tool-label">Artifact</span>
+                    </button>
+                    <button class="tool-btn" data-mode="trend" title="Mark Trend">
+                        <span class="tool-icon">📈</span>
+                        <span class="tool-label">Trend</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="toolbar-section">
+                <h3 class="toolbar-title">Actions</h3>
+                <div class="toolbar-buttons">
+                    <button id="undoAnnotation" class="action-btn" title="Undo (Ctrl+Z)">
+                        <span class="tool-icon">↶</span>
+                        <span class="tool-label">Undo</span>
+                    </button>
+                    <button id="redoAnnotation" class="action-btn" title="Redo (Ctrl+Y)">
+                        <span class="tool-icon">↷</span>
+                        <span class="tool-label">Redo</span>
+                    </button>
+                    <button id="clearAnnotations" class="action-btn" title="Clear All">
+                        <span class="tool-icon">🗑️</span>
+                        <span class="tool-label">Clear</span>
+                    </button>
+                    <button id="exportAnnotations" class="action-btn" title="Export">
+                        <span class="tool-icon">💾</span>
+                        <span class="tool-label">Export</span>
+                    </button>
+                    <button id="importAnnotations" class="action-btn" title="Import">
+                        <span class="tool-icon">📂</span>
+                        <span class="tool-label">Import</span>
+                    </button>
+                    <button id="shareAnnotations" class="action-btn" title="Share">
+                        <span class="tool-icon">🔗</span>
+                        <span class="tool-label">Share</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="toolbar-section">
+                <div class="annotation-stats">
+                    <span class="stat-item">
+                        <span class="stat-label">Total:</span>
+                        <span id="annotationCount" class="stat-value">0</span>
+                    </span>
+                    <span class="stat-item">
+                        <span class="stat-label">Mode:</span>
+                        <span id="currentMode" class="stat-value">None</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+        </section>
+
+        <!-- Device Type Selector -->
+        <section class="device-selector-section">
+        <div class="device-selector-container">
+            <h2 class="device-selector-title">Select Device Type</h2>
+            <div class="device-grid">
+                <button class="device-card active" data-device="monitor">
+                    <div class="device-icon">🏥</div>
+                    <div class="device-name">Patient Monitor</div>
+                    <div class="device-desc">Full vital signs monitoring</div>
+                </button>
+                <button class="device-card" data-device="glucose">
+                    <div class="device-icon">🩸</div>
+                    <div class="device-name">Glucose Monitor</div>
+                    <div class="device-desc">Continuous glucose monitoring</div>
+                </button>
+                <button class="device-card" data-device="ecgPatch">
+                    <div class="device-icon">💓</div>
+                    <div class="device-name">ECG Patch</div>
+                    <div class="device-desc">Wearable ECG monitoring</div>
+                </button>
+                <button class="device-card" data-device="bpCuff">
+                    <div class="device-icon">🩺</div>
+                    <div class="device-name">BP Cuff</div>
+                    <div class="device-desc">Automated blood pressure</div>
+                </button>
+                <button class="device-card" data-device="pacemaker">
+                    <div class="device-icon">⚡</div>
+                    <div class="device-name">Pacemaker</div>
+                    <div class="device-desc">Advanced cardiac pacing</div>
+                </button>
+            </div>
+        </div>
+        </section>
+
+        <!-- Main Content -->
+        <main class="app-main">
+        <!-- Left Column: Monitor Display -->
+        <div class="monitor-column">
+        <!-- Monitor Display Section -->
+        <section class="monitor-section">
+            <!-- ECG Display -->
+            <div class="device-panel ecg-panel">
+                <div class="panel-header">
+                    <h2>ECG - Lead II</h2>
+                    <div class="vital-display">
+                        <span class="vital-label">HR</span>
+                        <span id="heartRate" class="vital-value">--</span>
+                        <span class="vital-unit">bpm</span>
+                    </div>
+                </div>
+                <div class="waveform-container">
+                    <canvas id="ecgCanvas" class="waveform-canvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Vital Signs Grid -->
+            <div class="vitals-grid">
+                <!-- Blood Pressure -->
+                <div class="vital-card bp-card">
+                    <div class="vital-icon">🩸</div>
+                    <div class="vital-label">Blood Pressure</div>
+                    <div class="vital-reading">
+                        <span id="systolic" class="vital-value">--</span>
+                        <span class="vital-separator">/</span>
+                        <span id="diastolic" class="vital-value">--</span>
+                    </div>
+                    <div class="vital-secondary">
+                        MAP: <span id="map">--</span> mmHg
+                    </div>
+                </div>
+
+                <!-- SpO2 -->
+                <div class="vital-card spo2-card">
+                    <div class="vital-icon">💓</div>
+                    <div class="vital-label">SpO₂</div>
+                    <div class="vital-reading">
+                        <span id="spo2" class="vital-value">--</span>
+                        <span class="vital-unit">%</span>
+                    </div>
+                    <div class="vital-secondary">
+                        PI: <span id="perfusionIndex">--</span>
+                    </div>
+                </div>
+
+                <!-- Respiratory Rate -->
+                <div class="vital-card resp-card">
+                    <div class="vital-icon">🫁</div>
+                    <div class="vital-label">Respiratory Rate</div>
+                    <div class="vital-reading">
+                        <span id="respRate" class="vital-value">--</span>
+                        <span class="vital-unit">bpm</span>
+                    </div>
+                    <div class="vital-secondary">
+                        Pattern: <span id="respPattern">Normal</span>
+                    </div>
+                </div>
+
+                <!-- Temperature -->
+                <div class="vital-card temp-card">
+                    <div class="vital-icon">🌡️</div>
+                    <div class="vital-label">Temperature</div>
+                    <div class="vital-reading">
+                        <span id="temperature" class="vital-value">--</span>
+                        <span class="vital-unit">°C</span>
+                    </div>
+                    <div class="vital-secondary">
+                        Core
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trends Section -->
+            <div class="device-panel trends-panel">
+                <div class="panel-header">
+                    <h2>Vital Signs Trends</h2>
+                    <div class="trend-controls">
+                        <button class="trend-btn active" data-range="15">15 min</button>
+                        <button class="trend-btn" data-range="60">1 hour</button>
+                        <button class="trend-btn" data-range="240">4 hours</button>
+                    </div>
+                </div>
+                <div class="trends-container">
+                    <canvas id="trendsCanvas" class="trends-canvas"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pacemaker Display (Below Vital Trends) -->
+        <section id="pacemakerDisplay" class="device-display-section" hidden>
+            <div class="device-display-grid">
+                <!-- Main Status Panel -->
+                <div class="device-panel pacemaker-status">
+                    <h3>⚡ Pacemaker Status</h3>
+                    <div class="pacemaker-main-display">
+                        <div class="pacing-indicator">
+                            <span class="indicator-label">Mode:</span>
+                            <span id="pacingMode" class="indicator-value mode-badge">DDD</span>
+                        </div>
+                        <div class="rate-display">
+                            <span class="rate-label">Current Rate</span>
+                            <span id="currentPacingRate" class="rate-value">60</span>
+                            <span class="rate-unit">bpm</span>
+                        </div>
+                        <div class="pacing-status-grid">
+                            <div class="status-item">
+                                <span class="status-icon" id="atrialPacingIcon">⚡</span>
+                                <span class="status-label">Atrial Pacing</span>
+                                <span id="atrialPacingStatus" class="status-value">ON</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-icon" id="ventricularPacingIcon">⚡</span>
+                                <span class="status-label">Ventricular Pacing</span>
+                                <span id="ventricularPacingStatus" class="status-value">ON</span>
+                            </div>
+                        </div>
+                        <div class="magnet-indicator" id="magnetIndicator" hidden>
+                            <span class="magnet-icon">🧲</span>
+                            <span>Magnet Mode Active</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Battery & Leads Panel -->
+                <div class="device-panel pacemaker-battery">
+                    <h3>🔋 Battery & Leads</h3>
+                    <div class="battery-display">
+                        <div class="battery-bar">
+                            <div id="batteryFill" class="battery-fill" style="width: 85%"></div>
+                        </div>
+                        <div class="battery-stats">
+                            <span>Voltage: <strong id="batteryVoltage">2.8</strong> V</span>
+                            <span>Capacity: <strong id="batteryPercent">85</strong>%</span>
+                            <span>Est. Longevity: <strong id="batteryLongevity">6.5</strong> years</span>
+                        </div>
+                    </div>
+                    <div class="lead-impedance">
+                        <h4>Lead Impedance</h4>
+                        <div class="impedance-grid">
+                            <div class="impedance-item">
+                                <span class="impedance-label">Atrial:</span>
+                                <span id="atrialImpedance" class="impedance-value">450</span>
+                                <span class="impedance-unit">Ω</span>
+                            </div>
+                            <div class="impedance-item">
+                                <span class="impedance-label">Ventricular:</span>
+                                <span id="ventricularImpedance" class="impedance-value">520</span>
+                                <span class="impedance-unit">Ω</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Programming Parameters Panel -->
+                <div class="device-panel pacemaker-programming">
+                    <h3>⚙️ Programming</h3>
+                    <div class="programming-grid">
+                        <div class="param-item">
+                            <span class="param-label">Lower Rate:</span>
+                            <span id="lowerRate" class="param-value">60</span>
+                            <span class="param-unit">bpm</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Upper Rate:</span>
+                            <span id="upperRate" class="param-value">130</span>
+                            <span class="param-unit">bpm</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">AV Delay:</span>
+                            <span id="avDelay" class="param-value">150</span>
+                            <span class="param-unit">ms</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Rate Response:</span>
+                            <span id="rateResponse" class="param-value">ON</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Mode Switch:</span>
+                            <span id="modeSwitch" class="param-value">ON</span>
+                        </div>
+                        <div class="param-item">
+                            <span class="param-label">Activity Level:</span>
+                            <div class="activity-bar">
+                                <div id="activityFill" class="activity-fill" style="width: 40%"></div>
+                            </div>
+                            <span id="activityLevel" class="param-value">3/7</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Event Counters Panel -->
+                <div class="device-panel pacemaker-counters">
+                    <h3>📊 Event Counters</h3>
+                    <div class="counters-grid">
+                        <div class="counter-item">
+                            <span class="counter-label">Atrial Paced:</span>
+                            <span id="atrialPacedCount" class="counter-value">0</span>
+                        </div>
+                        <div class="counter-item">
+                            <span class="counter-label">Atrial Sensed:</span>
+                            <span id="atrialSensedCount" class="counter-value">0</span>
+                        </div>
+                        <div class="counter-item">
+                            <span class="counter-label">Ventricular Paced:</span>
+                            <span id="ventricularPacedCount" class="counter-value">0</span>
+                        </div>
+                        <div class="counter-item">
+                            <span class="counter-label">Ventricular Sensed:</span>
+                            <span id="ventricularSensedCount" class="counter-value">0</span>
+                        </div>
+                        <div class="counter-item">
+                            <span class="counter-label">Mode Switch Events:</span>
+                            <span id="modeSwitchCount" class="counter-value">0</span>
+                        </div>
+                        <div class="counter-item">
+                            <span class="counter-label">Atrial Pacing %:</span>
+                            <span id="atrialPacingPercent" class="counter-value">0</span>%
+                        </div>
+                        <div class="counter-item">
+                            <span class="counter-label">Ventricular Pacing %:</span>
+                            <span id="ventricularPacingPercent" class="counter-value">0</span>%
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Arrhythmia Detection Panel -->
+                <div class="device-panel pacemaker-arrhythmia">
+                    <h3>⚠️ Arrhythmia Detection</h3>
+                    <div class="arrhythmia-grid">
+                        <div class="arrhythmia-item">
+                            <span class="arrhythmia-label">PVCs:</span>
+                            <span id="pvcCount" class="arrhythmia-value">0</span>
+                        </div>
+                        <div class="arrhythmia-item">
+                            <span class="arrhythmia-label">PVC Burden:</span>
+                            <span id="pvcBurden" class="arrhythmia-value">0.0</span>%
+                        </div>
+                        <div class="arrhythmia-item">
+                            <span class="arrhythmia-label">Atrial Tachy Episodes:</span>
+                            <span id="atrialTachyCount" class="arrhythmia-value">0</span>
+                        </div>
+                        <div class="arrhythmia-item mode-switch-active" id="modeSwitchActive" hidden>
+                            <span class="arrhythmia-icon">🔄</span>
+                            <span>Mode Switch Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+            <!-- Device-Specific Displays (Hidden by default) -->
+            
+            <!-- Glucose Monitor Display -->
+            <div id="glucoseDisplay" class="device-specific-display" hidden>
+                <div class="device-panel glucose-panel">
+                    <div class="panel-header">
+                        <h2>🩸 Continuous Glucose Monitor</h2>
+                        <div class="vital-display">
+                            <span id="glucoseValue" class="vital-value glucose-value">--</span>
+                            <span class="vital-unit">mg/dL</span>
+                            <span id="glucoseTrend" class="glucose-trend">→</span>
+                        </div>
+                    </div>
+                    <div class="glucose-info">
+                        <div class="glucose-status">
+                            <span class="status-label">Status:</span>
+                            <span id="glucoseStatus" class="status-value">In Range</span>
+                        </div>
+                        <div class="glucose-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Time in Range:</span>
+                                <span id="timeInRange">--</span>%
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Average:</span>
+                                <span id="avgGlucose">--</span> mg/dL
+                            </div>
+                        </div>
+                    </div>
+                    <div class="waveform-container">
+                        <canvas id="glucoseCanvas" class="waveform-canvas"></canvas>
+                    </div>
+                </div>
+                
+                <div class="device-panel glucose-controls">
+                    <h3>Pattern Selection</h3>
+                    <select id="glucosePattern" class="control-select">
+                        <option value="normal">Normal Glucose</option>
+                        <option value="diabetic">Type 2 Diabetes</option>
+                        <option value="hypoglycemic">Hypoglycemia Risk</option>
+                        <option value="postprandial">Post-Meal Response</option>
+                    </select>
+                    <div class="glucose-actions">
+                        <button id="simulateMeal" class="btn btn-secondary">🍽️ Simulate Meal</button>
+                        <button id="simulateInsulin" class="btn btn-secondary">💉 Simulate Insulin</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ECG Patch Display -->
+            <div id="ecgPatchDisplay" class="device-specific-display" hidden>
+                <div class="device-panel ecg-patch-panel">
+                    <div class="panel-header">
+                        <h2>💓 ECG Patch Monitor</h2>
+                        <div class="vital-display">
+                            <span class="vital-label">HR</span>
+                            <span id="patchHeartRate" class="vital-value">--</span>
+                            <span class="vital-unit">bpm</span>
+                        </div>
+                    </div>
+                    <div class="waveform-container">
+                        <canvas id="ecgPatchCanvas" class="waveform-canvas"></canvas>
+                    </div>
+                </div>
+                
+                <div class="device-panel patch-status">
+                    <h3>Device Status</h3>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <span class="status-label">Battery:</span>
+                            <span id="patchBattery">100</span>%
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Signal Quality:</span>
+                            <span id="patchSignal">Good</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Wear Time:</span>
+                            <span id="patchWearTime">00:00:00</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Activity:</span>
+                            <span id="patchActivity">Resting</span>
+                        </div>
+                    </div>
+                    <div class="arrhythmia-summary">
+                        <h4>Arrhythmia Events</h4>
+                        <div class="event-stats">
+                            <div class="event-item">
+                                <span>PVCs:</span>
+                                <span id="pvcCount">0</span>
+                            </div>
+                            <div class="event-item">
+                                <span>Pauses:</span>
+                                <span id="pauseCount">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="device-panel patch-controls">
+                    <h3>Activity Level</h3>
+                    <select id="activityLevel" class="control-select">
+                        <option value="sleeping">Sleeping</option>
+                        <option value="resting" selected>Resting</option>
+                        <option value="walking">Walking</option>
+                        <option value="running">Running</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- BP Cuff Display -->
+            <div id="bpCuffDisplay" class="device-specific-display" hidden>
+                <div class="device-panel bp-cuff-panel">
+                    <div class="panel-header">
+                        <h2>🩺 Blood Pressure Cuff</h2>
+                        <div class="bp-category">
+                            <span id="bpCategory" class="category-badge">Normal</span>
+                        </div>
+                    </div>
+                    <div class="bp-reading-large">
+                        <div class="bp-values">
+                            <div class="bp-value-group">
+                                <span class="bp-label">Systolic</span>
+                                <span id="cuffSystolic" class="bp-value">--</span>
+                            </div>
+                            <span class="bp-separator">/</span>
+                            <div class="bp-value-group">
+                                <span class="bp-label">Diastolic</span>
+                                <span id="cuffDiastolic" class="bp-value">--</span>
+                            </div>
+                        </div>
+                        <div class="bp-secondary-values">
+                            <div class="secondary-value">
+                                <span class="label">MAP:</span>
+                                <span id="cuffMAP">--</span> mmHg
+                            </div>
+                            <div class="secondary-value">
+                                <span class="label">Pulse:</span>
+                                <span id="cuffPulse">--</span> bpm
+                            </div>
+                        </div>
+                    </div>
+                    <div class="measurement-status">
+                        <div id="measurementProgress" class="progress-bar" hidden>
+                            <div class="progress-fill"></div>
+                            <span class="progress-text">Measuring...</span>
+                        </div>
+                        <div id="measurementInfo" class="measurement-info">
+                            <span>Last measurement: <span id="timeSinceMeasurement">--</span> ago</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="device-panel bp-stats">
+                    <h3>Measurement Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <span class="stat-label">Average Systolic</span>
+                            <span id="avgSystolic" class="stat-value">--</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Average Diastolic</span>
+                            <span id="avgDiastolic" class="stat-value">--</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Measurements</span>
+                            <span id="measurementCount" class="stat-value">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="device-panel bp-controls">
+                    <h3>BP Pattern</h3>
+                    <select id="bpPattern" class="control-select">
+                        <option value="normal">Normal BP</option>
+                        <option value="elevated">Elevated BP</option>
+                        <option value="hypertension_stage1">Hypertension Stage 1</option>
+                        <option value="hypertension_stage2">Hypertension Stage 2</option>
+                        <option value="hypotension">Hypotension</option>
+                    </select>
+                    <button id="startMeasurement" class="btn btn-primary btn-block">
+                        📊 Start Measurement
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- End of monitor-column -->
+
+        <!-- Right Column: Controls and Pacemaker Controls -->
+        <div class="controls-column">
+        <!-- Control Panel Section -->
+        <section class="control-section">
+            <div class="control-panel">
+                <h2>Simulation Controls</h2>
+                
+                <!-- Scenario Selection -->
+                <div class="control-group">
+                    <label for="scenarioSelect">Scenario</label>
+                    <select id="scenarioSelect" class="control-select">
+                        <option value="stable">Stable Patient</option>
+                        <option value="deteriorating">Deteriorating Patient</option>
+                        <option value="sepsis">Septic Shock</option>
+                        <option value="mi">Myocardial Infarction</option>
+                        <option value="respiratory">Respiratory Failure</option>
+                    </select>
+                </div>
+
+                <!-- Playback Controls -->
+                <div class="control-group">
+                    <label>Playback</label>
+                    <div class="playback-controls">
+                        <button id="playBtn" class="btn btn-primary">
+                            ▶️ Play
+                        </button>
+                        <button id="pauseBtn" class="btn btn-secondary" disabled>
+                            ⏸️ Pause
+                        </button>
+                        <button id="resetBtn" class="btn btn-secondary">
+                            🔄 Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Speed Control -->
+                <div class="control-group">
+                    <label for="speedSelect">Simulation Speed</label>
+                    <select id="speedSelect" class="control-select">
+                        <option value="0.5">0.5x (Slow)</option>
+                        <option value="1" selected>1x (Real-time)</option>
+                        <option value="2">2x (Fast)</option>
+                        <option value="5">5x (Very Fast)</option>
+                    </select>
+                </div>
+
+                <!-- Time Display -->
+                <div class="control-group">
+                    <label>Elapsed Time</label>
+                    <div id="elapsedTime" class="time-display">00:00:00</div>
+                </div>
+
+                <!-- Alarm Status -->
+                <div class="control-group">
+                    <label>Alarms</label>
+                    <div id="alarmStatus" class="alarm-status">
+                        <span class="alarm-indicator">✓ All Normal</span>
+                    </div>
+                </div>
+
+                <!-- Export Data -->
+                <div class="control-group">
+                    <button id="exportBtn" class="btn btn-secondary btn-block">
+                        📥 Export Data (JSON)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Info Panel -->
+            <div class="info-panel">
+                <h3>Patient Information</h3>
+                <div class="patient-info">
+                    <p><strong>ID:</strong> <span id="patientId">SIM-001</span></p>
+                    <p><strong>Age:</strong> <span id="patientAge">45</span> years</p>
+                    <p><strong>Sex:</strong> <span id="patientSex">Male</span></p>
+                    <p><strong>Scenario:</strong> <span id="scenarioName">Stable Patient</span></p>
+                </div>
+                <div class="scenario-description">
+                    <h4>Scenario Description</h4>
+                    <p id="scenarioDesc">Patient is stable with normal vital signs. All parameters within expected ranges.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pacemaker Controls (Right Side) -->
+        <section class="pacemaker-controls-section">
+            <div class="device-panel pacemaker-controls">
+                <h3>🎛️ Pacemaker Controls</h3>
+                <div class="pacemaker-control-group">
+                    <label for="pacemakerMode">Pacing Mode</label>
+                    <select id="pacemakerMode" class="control-select">
+                        <option value="DDD" selected>DDD (Dual Chamber)</option>
+                        <option value="VVI">VVI (Ventricular)</option>
+                        <option value="AAI">AAI (Atrial)</option>
+                        <option value="VDD">VDD (Atrial Sensing)</option>
+                        <option value="DDI">DDI (No Tracking)</option>
+                    </select>
+                </div>
+                <div class="pacemaker-control-group">
+                    <label>Rate Limits</label>
+                    <div class="rate-inputs">
+                        <input type="number" id="lowerRateInput" min="30" max="100" value="60" class="rate-input">
+                        <span>to</span>
+                        <input type="number" id="upperRateInput" min="100" max="180" value="130" class="rate-input">
+                        <span>bpm</span>
+                    </div>
+                </div>
+                <div class="pacemaker-control-group">
+                    <button id="toggleMagnet" class="btn btn-secondary btn-block">
+                        🧲 Toggle Magnet
+                    </button>
+                </div>
+                <div class="pacemaker-control-group">
+                    <button id="toggleRateResponse" class="btn btn-secondary btn-block">
+                        📈 Toggle Rate Response
+                    </button>
+                </div>
+                <div class="pacemaker-control-group">
+                    <button id="resetCounters" class="btn btn-secondary btn-block">
+                        🔄 Reset Counters
+                    </button>
+                </div>
+            </div>
+        </section>
+            </div>
+    </main>
+
+    </div>
+    <!-- End Practice Mode Container -->
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>Device Data Simulation Sandbox v1.0.0 | Educational Tool | No Real Patient Data</p>
+    </footer>
+
+    <!-- Annotation List Panel -->
+    <aside class="annotation-panel" id="annotationPanel">
+        <div class="panel-header">
+            <h3>📋 Annotations</h3>
+            <button id="toggleAnnotationPanel" class="btn-icon" title="Toggle Panel">−</button>
+        </div>
+        <div class="panel-content">
+            <div class="annotation-filters">
+                <select id="annotationFilter" class="control-select">
+                    <option value="all">All Annotations</option>
+                    <option value="marker">Markers</option>
+                    <option value="note">Notes</option>
+                    <option value="highlight">Highlights</option>
+                    <option value="measure">Measurements</option>
+                    <option value="event">Events</option>
+                    <option value="artifact">Artifacts</option>
+                    <option value="trend">Trends</option>
+                </select>
+            </div>
+            <div id="annotationList" class="annotation-list">
+                <div class="empty-state">
+                    <p>No annotations yet</p>
+                    <p class="empty-hint">Click on a tool above and then click on the waveform to add annotations</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Modals -->
+    <div id="annotationModal" class="modal" hidden>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Annotation</h2>
+                <button class="modal-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="annotationText">Note/Description</label>
+                    <textarea id="annotationText" class="form-textarea" rows="4" placeholder="Add your notes here..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Tags</label>
+                    <div id="annotationTags" class="tag-container"></div>
+                    <div class="tag-input-group">
+                        <input type="text" id="newTag" class="form-input" placeholder="Add tag..." list="tagSuggestions">
+                        <button id="addTagBtn" class="btn btn-secondary btn-sm">Add</button>
+                    </div>
+                    <datalist id="tagSuggestions"></datalist>
+                </div>
+                
+                <div class="form-group">
+                    <label for="annotationColor">Color</label>
+                    <div class="color-picker">
+                        <input type="color" id="annotationColor" class="color-input">
+                        <div class="color-presets">
+                            <button class="color-preset" data-color="#3b82f6" style="background: #3b82f6"></button>
+                            <button class="color-preset" data-color="#10b981" style="background: #10b981"></button>
+                            <button class="color-preset" data-color="#f59e0b" style="background: #f59e0b"></button>
+                            <button class="color-preset" data-color="#ef4444" style="background: #ef4444"></button>
+                            <button class="color-preset" data-color="#8b5cf6" style="background: #8b5cf6"></button>
+                            <button class="color-preset" data-color="#06b6d4" style="background: #06b6d4"></button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group" id="measurementInfo" hidden>
+                    <label>Measurements</label>
+                    <div class="measurement-display">
+                        <div class="measurement-item">
+                            <span class="measurement-label">Horizontal:</span>
+                            <span id="measureHorizontal" class="measurement-value">--</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="measurement-label">Vertical:</span>
+                            <span id="measureVertical" class="measurement-value">--</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="measurement-label">Distance:</span>
+                            <span id="measureDistance" class="measurement-value">--</span>
+                        </div>
+                        <div class="measurement-item">
+                            <span class="measurement-label">Angle:</span>
+                            <span id="measureAngle" class="measurement-value">--</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button id="saveAnnotation" class="btn btn-primary">Save</button>
+                    <button id="deleteAnnotation" class="btn btn-secondary">Delete</button>
+                    <button class="btn btn-secondary modal-close">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="shareModal" class="modal" hidden>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Share Annotations</h2>
+                <button class="modal-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Share your annotations with others using this link:</p>
+                <div class="share-link-container">
+                    <input type="text" id="shareLink" class="form-input" readonly>
+                    <button id="copyShareLink" class="btn btn-primary">Copy</button>
+                </div>
+                <p class="share-hint">Anyone with this link can import your annotations into their session.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsModal" class="modal" hidden>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button class="modal-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Settings panel coming soon...</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="helpModal" class="modal" hidden>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Help & Instructions</h2>
+                <button class="modal-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3>Getting Started</h3>
+                <ol>
+                    <li>Select a scenario from the dropdown menu</li>
+                    <li>Click "Play" to start the simulation</li>
+                    <li>Watch the vital signs and waveforms update in real-time</li>
+                    <li>Use speed controls to adjust simulation pace</li>
+                    <li>Export data for further analysis</li>
+                </ol>
+                <h3>Understanding the Display</h3>
+                <ul>
+                    <li><strong>ECG:</strong> Shows heart electrical activity</li>
+                    <li><strong>BP:</strong> Blood pressure (systolic/diastolic)</li>
+                    <li><strong>SpO₂:</strong> Oxygen saturation percentage</li>
+                    <li><strong>RR:</strong> Respiratory rate (breaths per minute)</li>
+                    <li><strong>Temp:</strong> Body temperature</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Main JavaScript -->
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
