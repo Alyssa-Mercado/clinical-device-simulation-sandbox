@@ -360,11 +360,13 @@
 .info-box {
   background: #e3f2fd;
   border-color: #2196f3;
+  color: #000000;
 }
 
 .warning-box {
   background: #fff3e0;
   border-color: #ff9800;
+  color: #000000;
 }
 
 .vital-sign-card,
@@ -377,35 +379,42 @@
 .bp-number-card {
   background: #f8f9fa;
   border-color: #667eea;
+  color: #000000;
 }
 
 .range-card {
   background: #f8f9fa;
   border-color: #28a745;
+  color: #000000;
 }
 
 .range-card.low {
   border-color: #dc3545;
   background: #fff5f5;
+  color: #000000;
 }
 
 .range-card.high {
   border-color: #ffc107;
   background: #fffbf0;
+  color: #000000;
 }
 
 .trend-card {
   background: #f0f4ff;
   border-color: #667eea;
+  color: #000000;
 }
 
 .example-box {
   background: #f0f9ff;
   border-color: #0ea5e9;
+  color: #000000;
 }
 
 .bp-category {
   margin: 15px 0;
+  color: #000000;
 }
 
 .bp-category.normal {
@@ -881,6 +890,127 @@
 
 .lesson-viewer::-webkit-scrollbar-thumb:hover {
   background: #5568d3;
+}
+
+/* ============================================
+   Enhanced Feature Cards
+   ============================================ */
+
+.enhanced-feature-card {
+  position: relative;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  overflow: visible;
+}
+
+.enhanced-feature-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 40px rgba(102, 126, 234, 0.4);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.feature-badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+  z-index: 1;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.enhanced-feature-card .device-card-icon {
+  font-size: 3.5rem;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+.enhanced-feature-card .device-card-title {
+  color: white;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.enhanced-feature-card .device-card-description {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.feature-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 15px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: white;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.enhanced-feature-card:hover .feature-cta {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateX(5px);
+}
+
+.cta-arrow {
+  font-size: 1.2rem;
+  transition: transform 0.3s ease;
+}
+
+.enhanced-feature-card:hover .cta-arrow {
+  transform: translateX(5px);
+}
+
+/* Enhanced Education Header */
+.enhanced-education-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.enhanced-education-header h2 {
+  color: white;
+  margin: 0;
+  font-size: 2rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.btn-back {
+  padding: 10px 20px;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.btn-back:hover {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateX(-3px);
 }
 
 /* Made with Bob */

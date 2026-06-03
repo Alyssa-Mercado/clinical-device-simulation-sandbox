@@ -13,6 +13,11 @@ import { AnnotationManager } from './utils/AnnotationManager.js';
 import { AnnotationRenderer } from './components/AnnotationRenderer.js';
 import { EducationManager } from './education/EducationManager.js';
 import { LessonViewer } from './education/components/LessonViewer.js';
+import { InteractiveECG } from './education/components/InteractiveECG.js';
+import { GuidelinesManager } from './education/guidelines/GuidelinesManager.js';
+import { GuidelinesViewer } from './education/guidelines/components/GuidelinesViewer.js';
+import { CertificationManager } from './education/certification/CertificationManager.js';
+import { CertProgressTracker } from './education/certification/components/CertProgressTracker.js';
 import {
   SCENARIOS,
   SIMULATION_CONFIG,
@@ -86,6 +91,15 @@ class SimulationApp {
     this.currentMode = 'practice'; // 'learn' or 'practice'
     this.educationManager = new EducationManager();
     this.lessonViewer = null;
+    
+    // Enhanced Education Components
+    this.interactiveECG = null;
+    this.guidelinesManager = new GuidelinesManager();
+    this.guidelinesViewer = null;
+    this.certificationManager = new CertificationManager();
+    this.certProgressTracker = null;
+    this.currentView = 'devices'; // 'devices', 'ecg', 'guidelines', 'certification'
+    
     // Initialize
     this.init();
   }
@@ -1689,6 +1703,114 @@ class SimulationApp {
   }
 
   /**
+   * Show Interactive ECG View
+   */
+  showInteractiveECG() {
+    this.currentView = 'ecg';
+    const container = document.getElementById('educationContent');
+    
+    if (!container) return;
+    
+    // Clear container
+    container.innerHTML = `
+      <div class="enhanced-education-header">
+        <button class="btn-back" id="backToDevices">← Back to Devices</button>
+        <h2>Interactive ECG Anatomy</h2>
+      </div>
+      <div id="interactiveECGContainer"></div>
+    `;
+    
+    // Initialize Interactive ECG
+    const ecgContainer = document.getElementById('interactiveECGContainer');
+    if (ecgContainer) {
+      this.interactiveECG = new InteractiveECG(ecgContainer);
+      this.interactiveECG.render();
+    }
+    
+    // Add back button listener
+    document.getElementById('backToDevices')?.addEventListener('click', () => {
+      this.showDeviceSelection();
+    });
+  }
+
+  /**
+   * Show Clinical Guidelines View
+   */
+  showGuidelines() {
+    this.currentView = 'guidelines';
+    const container = document.getElementById('educationContent');
+    
+    if (!container) {
+      console.error('educationContent container not found');
+      return;
+    }
+    
+    console.log('Showing guidelines view');
+    
+    // Clear container
+    container.innerHTML = `
+      <div class="enhanced-education-header">
+        <button class="btn-back" id="backToDevices">← Back to Devices</button>
+        <h2>Clinical Guidelines & Protocols</h2>
+      </div>
+      <div id="guidelinesContainer"></div>
+    `;
+    
+    // Initialize Guidelines Viewer
+    const guidelinesContainer = document.getElementById('guidelinesContainer');
+    if (guidelinesContainer) {
+      console.log('Initializing GuidelinesViewer');
+      this.guidelinesViewer = new GuidelinesViewer(guidelinesContainer, this.guidelinesManager);
+      this.guidelinesViewer.render();
+      console.log('GuidelinesViewer rendered');
+    } else {
+      console.error('guidelinesContainer not found');
+    }
+    
+    // Add back button listener
+    const backBtn = document.getElementById('backToDevices');
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        console.log('Back button clicked');
+        this.showDeviceSelection();
+      });
+    } else {
+      console.error('Back button not found');
+    }
+  }
+
+  /**
+   * Show Certification Prep View
+   */
+  showCertification() {
+    this.currentView = 'certification';
+    const container = document.getElementById('educationContent');
+    
+    if (!container) return;
+    
+    // Clear container
+    container.innerHTML = `
+      <div class="enhanced-education-header">
+        <button class="btn-back" id="backToDevices">← Back to Devices</button>
+        <h2>Certification Prep Center</h2>
+      </div>
+      <div id="certificationContainer"></div>
+    `;
+    
+    // Initialize Certification Progress Tracker
+    const certContainer = document.getElementById('certificationContainer');
+    if (certContainer) {
+      this.certProgressTracker = new CertProgressTracker(certContainer, this.certificationManager);
+      this.certProgressTracker.render();
+    }
+    
+    // Add back button listener
+    document.getElementById('backToDevices')?.addEventListener('click', () => {
+      this.showDeviceSelection();
+    });
+  }
+
+  /**
    * Show device selection screen in learn mode
    */
   showDeviceSelection() {
@@ -1728,6 +1850,31 @@ class SimulationApp {
       }
     ];
 
+    // Enhanced education features
+    const enhancedFeatures = [
+      {
+        id: 'interactiveECG',
+        icon: '📈',
+        title: 'Interactive ECG Anatomy',
+        description: 'Explore ECG waveforms with interactive annotations and detailed explanations',
+        badge: 'NEW'
+      },
+      {
+        id: 'guidelines',
+        icon: '📋',
+        title: 'Clinical Guidelines',
+        description: 'Access AHA guidelines and emergency protocols for evidence-based practice',
+        badge: 'NEW'
+      },
+      {
+        id: 'certification',
+        icon: '🎓',
+        title: 'Certification Prep',
+        description: 'Practice ACLS, BLS, and PALS certification exams with detailed feedback',
+        badge: 'NEW'
+      }
+    ];
+
     container.innerHTML = `
       <div class="device-selection">
         <div class="device-selection-header">
@@ -1750,8 +1897,24 @@ class SimulationApp {
                 </div>
               </div>
               ${this.getQuizCheckpoint(device.id)}
-              <div class="device-card-stats">
-                ${this.getDeviceStats(device.id)}
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="device-selection-header" style="margin-top: 3rem;">
+          <h2>Enhanced Learning Tools</h2>
+          <p>Advanced educational resources for deeper understanding</p>
+        </div>
+        <div class="device-grid">
+          ${enhancedFeatures.map(feature => `
+            <div class="device-card enhanced-feature-card" data-feature-id="${feature.id}">
+              ${feature.badge ? `<div class="feature-badge">${feature.badge}</div>` : ''}
+              <div class="device-card-icon">${feature.icon}</div>
+              <h3 class="device-card-title">${feature.title}</h3>
+              <p class="device-card-description">${feature.description}</p>
+              <div class="feature-cta">
+                <span class="cta-arrow">→</span>
+                <span>Explore Now</span>
               </div>
             </div>
           `).join('')}
@@ -1760,10 +1923,28 @@ class SimulationApp {
     `;
 
     // Add click handlers for device cards
-    container.querySelectorAll('.device-card').forEach(card => {
+    container.querySelectorAll('.device-card:not(.enhanced-feature-card)').forEach(card => {
       card.addEventListener('click', () => {
         const deviceId = card.dataset.deviceId;
         this.loadDeviceLesson(deviceId);
+      });
+    });
+
+    // Add click handlers for enhanced feature cards
+    container.querySelectorAll('.enhanced-feature-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const featureId = card.dataset.featureId;
+        switch(featureId) {
+          case 'interactiveECG':
+            this.showInteractiveECG();
+            break;
+          case 'guidelines':
+            this.showGuidelines();
+            break;
+          case 'certification':
+            this.showCertification();
+            break;
+        }
       });
     });
 
@@ -1804,7 +1985,7 @@ class SimulationApp {
       stats.push(`<div class="stat-item"><span class="stat-icon">${icon}</span> Quiz: ${quizScore.score}%</div>`);
     }
     
-    return stats.length > 0 ? stats.join('') : '<div class="stat-item"><span class="stat-icon">🆕</span> Not Started</div>';
+    return stats.join('');
   }
 
   /**
