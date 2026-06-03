@@ -178,11 +178,27 @@ class SimulationApp {
     // Export button
     document.getElementById('exportBtn').addEventListener('click', () => this.exportData());
     
-    // Annotation tool buttons
-    document.querySelectorAll('.tool-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const mode = e.currentTarget.dataset.mode;
-        this.toggleAnnotationMode(mode);
+    // Device-specific annotation mode select dropdowns
+    const annotationSelects = [
+      'ecgAnnotationSelect',
+      'glucoseAnnotationSelect',
+      'ecgPatchAnnotationSelect',
+      'bpCuffAnnotationSelect'
+    ];
+    
+    annotationSelects.forEach(selectId => {
+      document.getElementById(selectId)?.addEventListener('change', (e) => {
+        const mode = e.target.value;
+        if (mode) {
+          this.toggleAnnotationMode(mode);
+          // Sync all other annotation dropdowns
+          annotationSelects.forEach(otherId => {
+            if (otherId !== selectId) {
+              const otherSelect = document.getElementById(otherId);
+              if (otherSelect) otherSelect.value = mode;
+            }
+          });
+        }
       });
     });
     
@@ -218,6 +234,7 @@ class SimulationApp {
     document.getElementById('shareAnnotations')?.addEventListener('click', () => {
       this.shareAnnotations();
     });
+    
     
     // Modal controls
     document.getElementById('settingsBtn').addEventListener('click', () => {
@@ -1595,6 +1612,18 @@ class SimulationApp {
     if (practiceContainer) {
       practiceContainer.setAttribute('hidden', '');
       practiceContainer.style.display = 'none';
+    }
+    
+    // Hide annotation toolbar in learn mode
+    const annotationToolbar = document.getElementById('annotationToolbar');
+    if (annotationToolbar) {
+      annotationToolbar.style.display = 'none';
+    }
+    
+    // Hide annotation panel in learn mode
+    const annotationPanel = document.getElementById('annotationPanel');
+    if (annotationPanel) {
+      annotationPanel.style.display = 'none';
     }
     
     // Pause simulation if running

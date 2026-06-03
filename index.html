@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Medical Device Data Simulation Sandbox - Practice reading medical device data with realistic simulations">
     <title>Device Data Simulation Sandbox</title>
-    <link rel="stylesheet" href="/src/styles/main.css?v=1000">
+    <link rel="stylesheet" href="/src/styles/main.css?v=2000">
     <link rel="stylesheet" href="/src/education/styles/education.css">
     <style>
         /* Force gradient styles - inline to bypass cache */
@@ -127,88 +127,6 @@
 
     <!-- Practice Mode Container (Visible by default) -->
     <div id="practiceModeContainer">
-        <!-- Annotation Toolbar -->
-        <section class="annotation-toolbar" id="annotationToolbar">
-        <div class="toolbar-container">
-            <div class="toolbar-section">
-                <h3 class="toolbar-title">📝 Annotation Mode</h3>
-                <div class="toolbar-buttons">
-                    <button class="tool-btn" data-mode="marker" title="Add Marker">
-                        <span class="tool-icon">📍</span>
-                        <span class="tool-label">Marker</span>
-                    </button>
-                    <button class="tool-btn" data-mode="note" title="Add Note">
-                        <span class="tool-icon">📝</span>
-                        <span class="tool-label">Note</span>
-                    </button>
-                    <button class="tool-btn" data-mode="highlight" title="Highlight Region">
-                        <span class="tool-icon">✨</span>
-                        <span class="tool-label">Highlight</span>
-                    </button>
-                    <button class="tool-btn" data-mode="measure" title="Measure">
-                        <span class="tool-icon">📏</span>
-                        <span class="tool-label">Measure</span>
-                    </button>
-                    <button class="tool-btn" data-mode="event" title="Tag Event">
-                        <span class="tool-icon">⚡</span>
-                        <span class="tool-label">Event</span>
-                    </button>
-                    <button class="tool-btn" data-mode="artifact" title="Mark Artifact">
-                        <span class="tool-icon">⚠️</span>
-                        <span class="tool-label">Artifact</span>
-                    </button>
-                    <button class="tool-btn" data-mode="trend" title="Mark Trend">
-                        <span class="tool-icon">📈</span>
-                        <span class="tool-label">Trend</span>
-                    </button>
-                </div>
-            </div>
-            
-            <div class="toolbar-section">
-                <h3 class="toolbar-title">Actions</h3>
-                <div class="toolbar-buttons">
-                    <button id="undoAnnotation" class="action-btn" title="Undo (Ctrl+Z)">
-                        <span class="tool-icon">↶</span>
-                        <span class="tool-label">Undo</span>
-                    </button>
-                    <button id="redoAnnotation" class="action-btn" title="Redo (Ctrl+Y)">
-                        <span class="tool-icon">↷</span>
-                        <span class="tool-label">Redo</span>
-                    </button>
-                    <button id="clearAnnotations" class="action-btn" title="Clear All">
-                        <span class="tool-icon">🗑️</span>
-                        <span class="tool-label">Clear</span>
-                    </button>
-                    <button id="exportAnnotations" class="action-btn" title="Export">
-                        <span class="tool-icon">💾</span>
-                        <span class="tool-label">Export</span>
-                    </button>
-                    <button id="importAnnotations" class="action-btn" title="Import">
-                        <span class="tool-icon">📂</span>
-                        <span class="tool-label">Import</span>
-                    </button>
-                    <button id="shareAnnotations" class="action-btn" title="Share">
-                        <span class="tool-icon">🔗</span>
-                        <span class="tool-label">Share</span>
-                    </button>
-                </div>
-            </div>
-            
-            <div class="toolbar-section">
-                <div class="annotation-stats">
-                    <span class="stat-item">
-                        <span class="stat-label">Total:</span>
-                        <span id="annotationCount" class="stat-value">0</span>
-                    </span>
-                    <span class="stat-item">
-                        <span class="stat-label">Mode:</span>
-                        <span id="currentMode" class="stat-value">None</span>
-                    </span>
-                </div>
-            </div>
-        </div>
-        </section>
-
         <!-- Device Type Selector -->
         <section class="device-selector-section">
         <div class="device-selector-container">
@@ -240,6 +158,36 @@
                     <div class="device-desc">Advanced cardiac pacing</div>
                 </button>
             </div>
+            
+            <!-- Annotation Action Buttons -->
+            <div class="annotation-mode-section">
+                <div class="annotation-actions" style="display: flex; gap: 0.5rem; justify-content: center; align-items: center; flex-wrap: wrap;">
+                    <button id="undoAnnotation" class="action-btn" style="min-width: 60px !important; max-width: 80px; padding: 0.4rem 0.6rem !important; font-size: 0.85rem !important;" title="Undo (Ctrl+Z)">
+                        <span class="tool-icon">↶</span>
+                        <span class="tool-label">Undo</span>
+                    </button>
+                    <button id="redoAnnotation" class="action-btn" style="min-width: 60px !important; max-width: 80px; padding: 0.4rem 0.6rem !important; font-size: 0.85rem !important;" title="Redo (Ctrl+Y)">
+                        <span class="tool-icon">↷</span>
+                        <span class="tool-label">Redo</span>
+                    </button>
+                    <button id="clearAnnotations" class="action-btn" style="min-width: 60px !important; max-width: 80px; padding: 0.4rem 0.6rem !important; font-size: 0.85rem !important;" title="Clear All">
+                        <span class="tool-icon">🗑️</span>
+                        <span class="tool-label">Clear</span>
+                    </button>
+                    <button id="exportAnnotations" class="action-btn" style="min-width: 60px !important; max-width: 80px; padding: 0.4rem 0.6rem !important; font-size: 0.85rem !important;" title="Export">
+                        <span class="tool-icon">💾</span>
+                        <span class="tool-label">Export</span>
+                    </button>
+                    <button id="importAnnotations" class="action-btn" style="min-width: 60px !important; max-width: 80px; padding: 0.4rem 0.6rem !important; font-size: 0.85rem !important;" title="Import">
+                        <span class="tool-icon">📂</span>
+                        <span class="tool-label">Import</span>
+                    </button>
+                    <button id="shareAnnotations" class="action-btn" style="min-width: 60px !important; max-width: 80px; padding: 0.4rem 0.6rem !important; font-size: 0.85rem !important;" title="Share">
+                        <span class="tool-icon">🔗</span>
+                        <span class="tool-label">Share</span>
+                    </button>
+                </div>
+            </div>
         </div>
         </section>
 
@@ -257,6 +205,19 @@
                         <span class="vital-label">HR</span>
                         <span id="heartRate" class="vital-value">--</span>
                         <span class="vital-unit">bpm</span>
+                    </div>
+                    <div class="panel-annotation-selector" style="display: flex; align-items: center; gap: 0.5rem; margin-left: auto;">
+                        <label for="ecgAnnotationSelect" style="font-size: 0.9rem; color: #94a3b8; white-space: nowrap;">Annotate:</label>
+                        <select id="ecgAnnotationSelect" class="annotation-mode-select" style="min-width: 150px; padding: 0.5rem 1rem; font-size: 0.9rem;">
+                            <option value="">Select Tool...</option>
+                            <option value="marker">📍 Marker</option>
+                            <option value="note">📝 Note</option>
+                            <option value="highlight">✨ Highlight</option>
+                            <option value="measure">📏 Measure</option>
+                            <option value="event">⚡ Event</option>
+                            <option value="artifact">⚠️ Artifact</option>
+                            <option value="trend">📈 Trend</option>
+                        </select>
                     </div>
                 </div>
                 <div class="waveform-container">
@@ -510,6 +471,19 @@
                             <span class="vital-unit">mg/dL</span>
                             <span id="glucoseTrend" class="glucose-trend">→</span>
                         </div>
+                        <div class="panel-annotation-selector" style="display: flex; align-items: center; gap: 0.5rem; margin-left: auto;">
+                            <label for="glucoseAnnotationSelect" style="font-size: 0.9rem; color: #94a3b8; white-space: nowrap;">Annotate:</label>
+                            <select id="glucoseAnnotationSelect" class="annotation-mode-select" style="min-width: 150px; padding: 0.5rem 1rem; font-size: 0.9rem;">
+                                <option value="">Select Tool...</option>
+                                <option value="marker">📍 Marker</option>
+                                <option value="note">📝 Note</option>
+                                <option value="highlight">✨ Highlight</option>
+                                <option value="measure">📏 Measure</option>
+                                <option value="event">⚡ Event</option>
+                                <option value="artifact">⚠️ Artifact</option>
+                                <option value="trend">📈 Trend</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="glucose-info">
                         <div class="glucose-status">
@@ -556,6 +530,19 @@
                             <span class="vital-label">HR</span>
                             <span id="patchHeartRate" class="vital-value">--</span>
                             <span class="vital-unit">bpm</span>
+                        </div>
+                        <div class="panel-annotation-selector" style="display: flex; align-items: center; gap: 0.5rem; margin-left: auto;">
+                            <label for="ecgPatchAnnotationSelect" style="font-size: 0.9rem; color: #94a3b8; white-space: nowrap;">Annotate:</label>
+                            <select id="ecgPatchAnnotationSelect" class="annotation-mode-select" style="min-width: 150px; padding: 0.5rem 1rem; font-size: 0.9rem;">
+                                <option value="">Select Tool...</option>
+                                <option value="marker">📍 Marker</option>
+                                <option value="note">📝 Note</option>
+                                <option value="highlight">✨ Highlight</option>
+                                <option value="measure">📏 Measure</option>
+                                <option value="event">⚡ Event</option>
+                                <option value="artifact">⚠️ Artifact</option>
+                                <option value="trend">📈 Trend</option>
+                            </select>
                         </div>
                     </div>
                     <div class="waveform-container">
@@ -616,6 +603,19 @@
                         <h2>🩺 Blood Pressure Cuff</h2>
                         <div class="bp-category">
                             <span id="bpCategory" class="category-badge">Normal</span>
+                        </div>
+                        <div class="panel-annotation-selector" style="display: flex; align-items: center; gap: 0.5rem; margin-left: auto;">
+                            <label for="bpCuffAnnotationSelect" style="font-size: 0.9rem; color: #94a3b8; white-space: nowrap;">Annotate:</label>
+                            <select id="bpCuffAnnotationSelect" class="annotation-mode-select" style="min-width: 150px; padding: 0.5rem 1rem; font-size: 0.9rem;">
+                                <option value="">Select Tool...</option>
+                                <option value="marker">📍 Marker</option>
+                                <option value="note">📝 Note</option>
+                                <option value="highlight">✨ Highlight</option>
+                                <option value="measure">📏 Measure</option>
+                                <option value="event">⚡ Event</option>
+                                <option value="artifact">⚠️ Artifact</option>
+                                <option value="trend">📈 Trend</option>
+                            </select>
                         </div>
                     </div>
                     <div class="bp-reading-large">
@@ -816,6 +816,7 @@
 
     </div>
     <!-- End Practice Mode Container -->
+
 
     <!-- Footer -->
     <footer class="app-footer">
