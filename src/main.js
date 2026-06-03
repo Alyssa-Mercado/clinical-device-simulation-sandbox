@@ -423,7 +423,12 @@ class SimulationApp {
         break;
       case 'glucose':
         this.glucoseSimulator.setPattern('normal');
+        // Initialize with some historical data for immediate graph display
         this.glucoseHistory = [];
+        const baseGlucose = 100;
+        for (let i = 0; i < 20; i++) {
+          this.glucoseHistory.push(baseGlucose + (Math.random() - 0.5) * 10);
+        }
         break;
       case 'ecgPatch':
         this.ecgPatchSimulator.setActivity('resting');
@@ -648,8 +653,8 @@ class SimulationApp {
   updateGlucoseMonitor(deltaTime) {
     const reading = this.glucoseSimulator.update(deltaTime);
     
-    // Store glucose history (every 5 minutes)
-    if (Math.floor(this.elapsedTime / 300) > Math.floor((this.elapsedTime - deltaTime) / 300)) {
+    // Store glucose history (every 30 seconds for faster visualization)
+    if (Math.floor(this.elapsedTime / 30) > Math.floor((this.elapsedTime - deltaTime) / 30)) {
       this.glucoseHistory.push(reading.glucose);
       if (this.glucoseHistory.length > this.maxGlucoseHistory) {
         this.glucoseHistory.shift();
