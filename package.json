@@ -1,7 +1,7 @@
 {
-  "name": "device-data-sandbox",
+  "name": "clinical-device-simulation-sandbox",
   "version": "1.0.0",
-  "description": "Medical Device Data Simulation Sandbox - Generate realistic medical device data for training and education",
+  "description": "Clinical Device Simulation Sandbox - Interactive educational platform for medical device learning with simulations, clinical guidelines, and certification prep",
   "type": "module",
   "main": "src/main.js",
   "scripts": {

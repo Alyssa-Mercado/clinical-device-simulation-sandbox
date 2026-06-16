@@ -1,6 +1,6 @@
 # GitHub Repository Setup Guide
 
-This guide will help you push your Medical Device Data Sandbox project to GitHub.
+This guide will help you push your Clinical Device Simulation Sandbox project to GitHub.
 
 ## 📋 Prerequisites
 
@@ -16,7 +16,7 @@ This guide will help you push your Medical Device Data Sandbox project to GitHub
 2. Click the **"+"** icon in the top right corner
 3. Select **"New repository"**
 4. Fill in the repository details:
-   - **Repository name**: `device-data-sandbox` (or your preferred name)
+   - **Repository name**: `clinical-device-simulation-sandbox` (or your preferred name)
    - **Description**: "Interactive educational platform for medical device learning with simulations, clinical guidelines, and certification prep"
    - **Visibility**: Choose Public or Private
    - **DO NOT** initialize with README, .gitignore, or license (we already have these)
@@ -28,7 +28,7 @@ After creating the repository, GitHub will show you commands. Use these:
 
 ```bash
 # Add the remote repository
-git remote add origin https://github.com/YOUR_USERNAME/device-data-sandbox.git
+git remote add origin https://github.com/YOUR_USERNAME/clinical-device-simulation-sandbox.git
 
 # Verify the remote was added
 git remote -v
@@ -74,7 +74,7 @@ Replace `YOUR_USERNAME` with your actual GitHub username.
 
 5. **Update remote URL**:
    ```bash
-   git remote set-url origin git@github.com:YOUR_USERNAME/device-data-sandbox.git
+   git remote set-url origin git@github.com:YOUR_USERNAME/clinical-device-simulation-sandbox.git
    ```
 
 ## 📝 Making Future Updates
@@ -140,13 +140,13 @@ To host your project on GitHub Pages:
 3. Under "Source", select "main" branch
 4. Select "/root" or "/docs" folder
 5. Click "Save"
-6. Your site will be available at: `https://YOUR_USERNAME.github.io/device-data-sandbox/`
+6. Your site will be available at: `https://YOUR_USERNAME.github.io/clinical-device-simulation-sandbox/`
 
 **Note**: You may need to update the base path in `vite.config.js`:
 
 ```javascript
 export default {
-  base: '/device-data-sandbox/',
+  base: '/clinical-device-simulation-sandbox/',
   // ... rest of config
 }
 ```
@@ -178,7 +178,7 @@ git pull origin main
 
 ### Clone Repository
 ```bash
-git clone https://github.com/YOUR_USERNAME/device-data-sandbox.git
+git clone https://github.com/YOUR_USERNAME/clinical-device-simulation-sandbox.git
 ```
 
 ## 🎯 Repository Settings Recommendations
@@ -280,4 +280,4 @@ git push
 **Congratulations! Your project is now on GitHub! 🎉**
 
 Share your repository URL with others:
-`https://github.com/YOUR_USERNAME/device-data-sandbox`
+`https://github.com/YOUR_USERNAME/clinical-device-simulation-sandbox`

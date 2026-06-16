@@ -1,10 +1,10 @@
-# Medical Device Data Sandbox
+# Clinical Device Simulation Sandbox
 
 An interactive educational platform for learning about medical devices, featuring real-time simulations, clinical guidelines, and certification preparation tools.
 
 ## 🎯 Overview
 
-The Medical Device Data Sandbox is a comprehensive web-based learning environment designed for healthcare professionals, students, and educators. It provides hands-on experience with various medical devices through interactive simulations, educational content, and evidence-based clinical guidelines.
+The Clinical Device Simulation Sandbox is a comprehensive web-based learning environment designed for healthcare professionals, students, and educators. It provides hands-on experience with various medical devices through interactive simulations, educational content, and evidence-based clinical guidelines.
 
 ## ✨ Features
 
@@ -62,8 +62,8 @@ The Medical Device Data Sandbox is a comprehensive web-based learning environmen
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/device-data-sandbox.git
-   cd device-data-sandbox
+   git clone https://github.com/yourusername/clinical-device-simulation-sandbox.git
+   cd clinical-device-simulation-sandbox
    ```
 
 2. **Install dependencies**
@@ -90,7 +90,7 @@ The production-ready files will be in the `dist` directory.
 ## 📁 Project Structure
 
 ```
-device-data-sandbox/
+clinical-device-simulation-sandbox/
 ├── src/
 │   ├── main.js                 # Application entry point
 │   ├── components/             # Reusable UI components
